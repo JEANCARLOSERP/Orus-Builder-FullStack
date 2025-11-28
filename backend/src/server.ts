@@ -48,7 +48,7 @@ import { monitoringEngine } from './engines/monitoring-engine';
 import { generationRoutes } from './routes/generation.routes';
 import { generationController } from './controllers/generation.controller';
 import { collaborationEngine } from './engines/collaboration-engine';
-import { securityEngine } from './engines/security-engine';
+import { securityEngine, ComplianceStandard } from './engines/security-engine';
 import { marketplaceEngine } from './engines/marketplace-engine';
 
 class Server {
@@ -269,14 +269,31 @@ console.log('  ✅ Engine 4/15: Cognitive Generation (Perplexity Sonar)');
       activeEngines.push('Collaboration');
       console.log('  ✅ Engine 13/15: Collaboration 🎉');
 
-      // Engine 14: Security
+      // Engine 14: Security (patched config with full required fields + enterprise defaults)
       await securityEngine.initialize({
         enabled: true,
-        enableOWASPScanning: true,
-        enableComplianceChecks: true,
+        // Core feature toggles
         enableVulnerabilityScanning: true,
-        enableAuditLogs: true,
-        scanInterval: 300000
+        enableComplianceChecks: true,
+        enableThreatDetection: true,
+        enableAutoFixing: true,
+        // Compliance & thresholds
+        requiredCompliance: [
+          ComplianceStandard.OWASP,
+          ComplianceStandard.GDPR
+        ],
+        maxCriticalVulnerabilities: 0,
+        minSecurityScore: 85,
+        // Encryption subsystem
+        encryption: {
+          algorithm: 'AES-256-GCM',
+          keyRotationDays: 90,
+          enableAtRest: true,
+          enableInTransit: true
+        },
+        // Audit subsystem
+        enableAuditLogging: true,
+        auditRetentionDays: 30
       });
       await securityEngine.start();
       activeEngines.push('Security');

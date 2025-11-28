@@ -284,7 +284,26 @@ export class SecurityEngine {
    * Initialize Security Engine
    */
   async initialize(config: EngineConfig): Promise<unknown> {
-    this.config = config as SecurityEngineConfig;
+    // Merge with safe enterprise defaults to avoid undefined dereferences
+    const defaults: SecurityEngineConfig = {
+      enabled: true,
+      enableVulnerabilityScanning: true,
+      enableComplianceChecks: true,
+      enableThreatDetection: true,
+      enableAutoFixing: true,
+      requiredCompliance: [ComplianceStandard.OWASP],
+      maxCriticalVulnerabilities: 0,
+      minSecurityScore: 70,
+      encryption: {
+        algorithm: 'AES-256-GCM',
+        keyRotationDays: 90,
+        enableAtRest: true,
+        enableInTransit: true
+      },
+      enableAuditLogging: true,
+      auditRetentionDays: 30
+    };
+    this.config = { ...defaults, ...(config as Partial<SecurityEngineConfig>) } as SecurityEngineConfig;
     this.status = ComponentStatus.INITIALIZING;
     
     logger.info('🔒 Initializing Security & Compliance Engine', {
@@ -764,14 +783,15 @@ export class SecurityEngine {
   }
   
   private async initializeEncryption(): Promise<void> {
-  logger.debug('Encryption system initialized', {
-    component: 'SecurityEngine',
-    action: 'initializeEncryption',
-    metadata: {
-      algorithm: this.config.encryption.algorithm
-    }
-  });
-}
+    const algorithm = this.config.encryption?.algorithm || 'AES-256-GCM';
+    logger.debug('Encryption system initialized', {
+      component: 'SecurityEngine',
+      action: 'initializeEncryption',
+      metadata: {
+        algorithm
+      }
+    });
+  }
   
   private async initializeAuditSystem(): Promise<void> {
   logger.debug('Audit system initialized', {
