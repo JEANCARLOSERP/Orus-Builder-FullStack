@@ -597,7 +597,7 @@ export async function getHealthStatus() {
 // ═══════════════════════════════════════════════════════════════
 
 import prisma from '../src/config/database';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 async function main() {
   console.log('🌱 Starting database seed...');

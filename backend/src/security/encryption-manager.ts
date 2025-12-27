@@ -81,7 +81,7 @@
  */
 
 import crypto from 'crypto';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import type { 
   BaseEntity, 
   I18nText,

@@ -68,7 +68,7 @@
  */
 
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { configManager } from './config-manager';
 import { logger } from './logging-system';
 import { cache } from './cache-manager';

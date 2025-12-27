@@ -67,7 +67,8 @@ class Server {
         credentials: true
       }
     });
-    this.port = 5000;
+    const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : Number.NaN;
+    this.port = Number.isFinite(envPort) ? envPort : 5000;
     console.log('✅ Express app created');
   }
   
